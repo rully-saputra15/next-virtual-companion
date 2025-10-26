@@ -7,6 +7,7 @@ import SubmitSection from "./blocks/SubmitSection";
 import ChatSection from "./blocks/ChatSection";
 import EndButton from "./blocks/EndButton";
 import ErrorView from "@/components/custom/ErrorView";
+import BackgroundMusic from "@/components/custom/BackgroundMusic";
 
 const ChatPage = () => {
   const { isSubmitChat, isErrorMutateChat, handleSendMessage } =
@@ -18,6 +19,7 @@ const ChatPage = () => {
 
   return (
     <main className="h-dvh flex flex-col items-center justify-center px-2 relative">
+      <BackgroundMusic />
       {isSubmitChat ? (
         <Loading />
       ) : (

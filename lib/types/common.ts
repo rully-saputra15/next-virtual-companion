@@ -10,6 +10,10 @@ export type ChatApiParams = {
   history: Array<ChatHistory>;
 };
 
+export type TGenerateTextFromAudioParams = {
+  file: Blob;
+}
+
 export type TChatResponseData = {
   message: string;
   cta: Nullable<{
@@ -30,4 +34,10 @@ export type TChat = {
     phase: Phase
 }
 
+export type ReactQueryParams<T> = {
+  onSuccess?: (data: T) => void;
+  onError?: (error: Error) => void;
+}
+
 export type TChatAPIResponse = ApiResponse<TChatResponseData>;
+export type TGenerateTextFromAudioResponse = ApiResponse<string>;

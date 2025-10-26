@@ -5,12 +5,14 @@ import { CLASSNAMES } from "@/config/animation";
 import { basicIdentitySSKey } from "@/config/storage";
 import { MESSAGE } from "@/lib/i18n";
 import useChatMutation from "@/lib/services/useChatMutation";
+import useGenerateTextFromAudio from "@/lib/services/useGenerateTextFromAudio";
 import { trackCustomEvent } from "@/lib/tracking";
 import { ChatHistory, Role, TChat } from "@/lib/types/common";
 import React, {
   createContext,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -21,6 +23,8 @@ const returnPromise = new Promise<void>((resolve) => resolve());
 const initialState: TContext = {
   isSubmitChat: true,
   isErrorMutateChat: false,
+  isStartRecorded: false,
+  isGeneratingTextFromAudio: false,
   answer: "",
   chat: {
     message: "",
@@ -29,6 +33,8 @@ const initialState: TContext = {
   handleChangeAnswer: () => {},
   handleSendMessage: () => returnPromise,
   handleEndConversation: () => returnPromise,
+  handleRecordAudio: () => returnPromise,
+  handleStopRecordAudio: () => returnPromise,
 };
 
 const ChatPageContext = createContext(initialState);
@@ -39,6 +45,7 @@ const useChatPage = () => {
     isPending: isSubmitChat,
     isError: isErrorMutateChat,
   } = useChatMutation();
+
   const chatHistories = useRef<Array<ChatHistory>>([]);
   const [chat, setChat] = useState<TChat>({
     message: "",
@@ -49,6 +56,39 @@ const useChatPage = () => {
 
   // set the identity from session storage
   const identityRef = useRef<string>("");
+
+  // voice recorder
+
+  const {
+    mutateAsync: generateTextFromAudio,
+    isPending: isGeneratingTextFromAudio,
+  } = useGenerateTextFromAudio({
+    onSuccess(data) {
+      setAnswer(data.data);
+    },
+    onError(err) {
+      toast.error(`Sorry, We couldn’t transcribe your audio`, {
+        action: {
+          label: "Try Again",
+          onClick: () => {
+            if (mp3AudioDataRef.current) {
+              generateTextFromAudio({
+                file: mp3AudioDataRef.current,
+              });
+            }
+          },
+        },
+      });
+    },
+  });
+
+  const mediaRecorderRef = useRef<MediaRecorder>(null);
+  const audioDataRef = useRef<Array<Blob>>([]);
+  const mp3AudioDataRef = useRef<Blob>(null);
+
+  const [isStartRecorded, setIsStartRecorded] = useState(false);
+
+  const isMicPermissionGranted = !mediaRecorderRef.current;
 
   useEffect(() => {
     document.body.style.background = "white";
@@ -160,6 +200,22 @@ const useChatPage = () => {
 
   const handleChangeAnswer = (val: string) => setAnswer(val);
 
+  const handleRecordAudio = async () => {
+    audioDataRef.current = [];
+    await _initiateMediaRecorder();
+    mediaRecorderRef.current?.start();
+    trackCustomEvent("record_audio", {
+      event_category: "interaction",
+      value: 1,
+      event_name: "record_audio",
+    });
+  };
+
+  const handleStopRecordAudio = () => {
+    console.log("stop");
+    mediaRecorderRef.current?.stop();
+  };
+
   const _addNewHistory = (role: Role, message: string) => {
     const newHistories = [
       ...chatHistories.current,
@@ -250,14 +306,52 @@ const useChatPage = () => {
       );
   });
 
+  const _initiateMediaRecorder = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: true,
+      });
+
+      mediaRecorderRef.current = new MediaRecorder(stream);
+      setIsStartRecorded(true);
+      // when the recording start and the data is available
+      mediaRecorderRef.current.ondataavailable = (e) => {
+        audioDataRef.current.push(e.data);
+      };
+
+      mediaRecorderRef.current.onstop = () => {
+        // event after we click stop button
+
+        setIsStartRecorded(false);
+
+        // construct the blobs to have mp3 format
+        const blob = new Blob(audioDataRef.current, {
+          type: "audio/mp3",
+        });
+
+        mp3AudioDataRef.current = blob;
+
+        generateTextFromAudio({
+          file: blob,
+        });
+      };
+    } catch (err) {
+      toast.error(`Error Audio Permission: ${err}`);
+    }
+  };
+
   return {
     chat,
     isSubmitChat,
     isErrorMutateChat,
+    isStartRecorded,
+    isGeneratingTextFromAudio,
     answer,
     handleChangeAnswer,
     handleSendMessage,
     handleEndConversation,
+    handleRecordAudio,
+    handleStopRecordAudio,
   };
 };
 

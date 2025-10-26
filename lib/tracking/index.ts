@@ -9,6 +9,7 @@ export type EVENT_NAME =
   | "complete_onboarding"
   | `end_conversation`
   | `error_api_call`
+  | `record_audio`
   | `${"english"| "bahasa"}_lang`;
 
 export const initialize = () => {

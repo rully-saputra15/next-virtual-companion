@@ -42,7 +42,7 @@ const CtaPage = ({ handleGoToOnBoarding }: Props) => {
         )}
         onClick={handleGoToOnBoarding}
       >
-        I&apos;ll listen
+        Let&apos;s start
       </button>
 
       <div
