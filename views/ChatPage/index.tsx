@@ -26,7 +26,7 @@ const ChatPage = () => {
         <>
           <h1
             className={cn(
-              "text-3xl font-bold text-center invisible opacity-0",
+              "text-3xl font-bold text-center invisible opacity-0 absolute",
               CLASSNAMES.CHAT.TITLE_NAME
             )}
           >

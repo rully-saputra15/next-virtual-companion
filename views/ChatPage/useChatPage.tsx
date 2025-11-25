@@ -136,6 +136,7 @@ const useChatPage = () => {
         const { data } = res;
         setChat({
           message: data.message,
+          emotion: data.emotion,
           phase: "intro",
         });
         _addNewHistory("user", identity);
@@ -163,6 +164,7 @@ const useChatPage = () => {
 
       setChat({
         message: data.message,
+        emotion: data.emotion,
         phase: "conversation",
       });
 
@@ -212,7 +214,6 @@ const useChatPage = () => {
   };
 
   const handleStopRecordAudio = () => {
-    console.log("stop");
     mediaRecorderRef.current?.stop();
   };
 

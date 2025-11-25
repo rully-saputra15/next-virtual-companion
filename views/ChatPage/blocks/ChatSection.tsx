@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 
 import { Github, Linkedin } from "lucide-react";
 import TiktokIcon from "@/assets/TiktokIcon";
+import Animoji from "./Animoji";
 
 const openNewTab = (url: string) => window.open(url, "noopener noreferrer");
 const ChatSection = () => {
@@ -12,26 +13,35 @@ const ChatSection = () => {
   return (
     <section className="flex flex-col justify-center items-center gap-2">
       {chat.phase === "intro" && chat.message.length > 0 && (
-        <div
-          className={cn(
-            "invisible opacity-0 text-center text-balance",
-            CLASSNAMES.CHAT.INTRO_CHAT
-          )}
-          dangerouslySetInnerHTML={{
-            __html: chat.message,
-          }}
-        ></div>
+        <>
+          <Animoji
+            emotion={chat.emotion}
+            className={cn("invisible", CLASSNAMES.CHAT.INTRO_CHAT)}
+          />
+          <div
+            className={cn(
+              "invisible opacity-0 text-center text-balance",
+              CLASSNAMES.CHAT.INTRO_CHAT
+            )}
+            dangerouslySetInnerHTML={{
+              __html: chat.message,
+            }}
+          ></div>
+        </>
       )}
       {chat.phase === "conversation" && (
-        <div
-          className={cn(
-            "text-center text-balance invisible opacity-0",
-            CLASSNAMES.CHAT.CONVERSATION
-          )}
-          dangerouslySetInnerHTML={{
-            __html: chat.message,
-          }}
-        ></div>
+        <>
+          <Animoji emotion={chat.emotion} />
+          <div
+            className={cn(
+              "text-center text-balance invisible opacity-0",
+              CLASSNAMES.CHAT.CONVERSATION
+            )}
+            dangerouslySetInnerHTML={{
+              __html: chat.message,
+            }}
+          ></div>
+        </>
       )}
       {chat.phase === "end" && (
         <>

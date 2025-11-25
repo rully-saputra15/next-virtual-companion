@@ -101,6 +101,38 @@ export default function RootLayout({
 
         {/* Optional: DNS-prefetch if preconnect isn't required */}
         <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
+        {/* Video preloads - use prefetch for lower priority */}
+
+        <link
+          rel="prefetch"
+          href="/avatar/greeting.mp4"
+          as="video"
+          type="video/mp4"
+        />
+        <link
+          rel="prefetch"
+          href="/avatar/happy.mp4"
+          as="video"
+          type="video/mp4"
+        />
+        <link
+          rel="prefetch"
+          href="/avatar/sad.mp4"
+          as="video"
+          type="video/mp4"
+        />
+        <link
+          rel="prefetch"
+          href="/avatar/angry.mp4"
+          as="video"
+          type="video/mp4"
+        />
+        <link
+          rel="prefetch"
+          href="/avatar/cheers.mp4"
+          as="video"
+          type="video/mp4"
+        />
       </head>
       <body className={`${jakartaSans.variable} antialiased h-dvh`}>
         <AppProviders>{children}</AppProviders>
